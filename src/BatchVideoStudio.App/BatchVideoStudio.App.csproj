@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <AssemblyName>BatchVideoStudio</AssemblyName>
+    <RootNamespace>BatchVideoStudio.App</RootNamespace>
+    <Version>2.1.0</Version>
+    <Authors>Batch Video Studio</Authors>
+    <Description>Native Windows batch video replacement studio.</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\BatchVideoStudio.Core\BatchVideoStudio.Core.csproj" />
+  </ItemGroup>
+</Project>

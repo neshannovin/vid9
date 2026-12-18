@@ -1,0 +1,220 @@
+<Window x:Class="BatchVideoStudio.App.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:BatchVideoStudio.App.Controls"
+        Title="Batch Video Studio | استودیوی تدوین گروهی"
+        Width="1200" Height="800" MinWidth="960" MinHeight="640"
+        WindowStartupLocation="CenterScreen" Loaded="MainWindow_Loaded"
+        FlowDirection="RightToLeft"
+        Background="{StaticResource WindowBrush}"
+        Foreground="{StaticResource TextBrush}">
+    <Grid Margin="14">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <!-- Header / toolbar -->
+        <Border Grid.Row="0" Background="{StaticResource PanelBrush}" BorderBrush="{StaticResource PanelBorderBrush}"
+                BorderThickness="1" CornerRadius="12" Padding="12" Margin="0,0,0,12">
+            <DockPanel LastChildFill="True">
+                <StackPanel DockPanel.Dock="Right" Margin="0,0,12,0" VerticalAlignment="Center">
+                    <TextBlock Text="استودیوی تدوین گروهی ویدیو" FontSize="21" FontWeight="Bold" />
+                    <TextBlock Text="نسخه Native ویندوز · جایگزینی هوشمند بخش پایینی · پردازش سریع گروهی"
+                               Foreground="{StaticResource MutedBrush}" FontSize="11" Margin="0,3,0,0" />
+                </StackPanel>
+                <WrapPanel VerticalAlignment="Center" HorizontalAlignment="Left">
+                    <Button x:Name="AddSourcesButton" Content="＋ افزودن ویدیوهای اصلی" Click="AddSources_Click" Background="#1D4ED8" BorderBrush="#3B82F6" />
+                    <Button x:Name="AddReplacementsButton" Content="＋ افزودن ویدیوهای جایگزین" Click="AddReplacements_Click" />
+                    <Button x:Name="OpenProjectButton" Content="باز کردن پروژه" Click="OpenProject_Click" />
+                    <Button x:Name="SaveProjectButton" Content="ذخیره پروژه" Click="SaveProject_Click" />
+                    <Button x:Name="ClearAllButton" Content="پاک‌سازی لیست" Click="ClearAll_Click" />
+                </WrapPanel>
+            </DockPanel>
+        </Border>
+
+        <!-- Main workspace -->
+        <Grid Grid.Row="1">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="330" />
+                <ColumnDefinition Width="12" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+
+            <!-- Settings sidebar -->
+            <Border Grid.Column="0" Background="{StaticResource PanelBrush}" BorderBrush="{StaticResource PanelBorderBrush}"
+                    BorderThickness="1" CornerRadius="12" Padding="14">
+                <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                    <StackPanel>
+                        <TextBlock Text="تنظیمات گروهی" FontSize="17" FontWeight="Bold" Margin="0,0,0,10" />
+                        <Border Background="#0C1728" CornerRadius="8" Padding="10" Margin="0,0,0,10">
+                            <StackPanel>
+                                <TextBlock Text="جهت صحیح پردازش" FontWeight="SemiBold" Foreground="#86EFAC" />
+                                <TextBlock Text="بخش بالایی ویدیوی اصلی حفظ می‌شود؛ بخش پایینی با ویدیوی جایگزین پوشانده می‌شود."
+                                           TextWrapping="Wrap" Foreground="{StaticResource MutedBrush}" FontSize="11" Margin="0,5,0,0" />
+                            </StackPanel>
+                        </Border>
+
+                        <TextBlock Text="مرز بین بخش اصلی و جایگزین" FontWeight="SemiBold" />
+                        <DockPanel Margin="0,2,0,0">
+                            <TextBlock x:Name="BoundaryValueText" DockPanel.Dock="Left" Text="68.3%" Foreground="#FCA5A5" FontWeight="Bold" />
+                            <TextBlock Text="ارتفاع از بالای تصویر" Foreground="{StaticResource MutedBrush}" FontSize="11" />
+                        </DockPanel>
+                        <Slider x:Name="GlobalBoundarySlider" Minimum="20" Maximum="95" Value="68.3"
+                                TickFrequency="0.5" IsSnapToTickEnabled="False" ValueChanged="GlobalBoundarySlider_ValueChanged" />
+                        <WrapPanel Margin="0,0,0,10">
+                            <Button Content="۶۵٪" Tag="65" Click="BoundaryPreset_Click" />
+                            <Button Content="۶۸٫۳٪" Tag="68.3" Click="BoundaryPreset_Click" />
+                            <Button Content="۷۰٪" Tag="70" Click="BoundaryPreset_Click" />
+                            <Button Content="۷۲٪" Tag="72" Click="BoundaryPreset_Click" />
+                        </WrapPanel>
+                        <TextBlock Text="روش تغییر کادر" FontWeight="SemiBold" />
+                        <TextBlock Text="کشیدن خط قرمز = تغییر همه ویدیوها | نگه‌داشتن Ctrl و کشیدن خط = فقط همان ویدیو"
+                                   TextWrapping="Wrap" Foreground="{StaticResource MutedBrush}" FontSize="11" Margin="0,3,0,10" />
+
+                        <Separator Background="#26364D" Margin="0,4,0,10" />
+                        <TextBlock Text="تخصیص ویدیوهای جایگزین" FontSize="15" FontWeight="Bold" Margin="0,0,0,5" />
+                        <ComboBox x:Name="AssignmentModeCombo" SelectedIndex="0" SelectionChanged="AssignmentModeCombo_SelectionChanged">
+                            <ComboBoxItem Content="تصادفی برای همه" Tag="random" />
+                            <ComboBoxItem Content="چرخشی به ترتیب" Tag="cycle" />
+                            <ComboBoxItem Content="انتخاب دستی هر ویدیو" Tag="manual" />
+                            <ComboBoxItem Content="ترکیبی؛ دستی + تصادفی" Tag="mixed" />
+                        </ComboBox>
+                        <Button x:Name="ReassignButton" Content="قرعه‌کشی مجدد ویدیوهای جایگزین" Click="Reassign_Click" />
+                        <TextBlock Text="در حالت دستی، از فهرست داخل هر کارت کلیپ موردنظر را انتخاب کنید."
+                                   Foreground="{StaticResource MutedBrush}" FontSize="11" TextWrapping="Wrap" Margin="2,4,2,8" />
+
+                        <Separator Background="#26364D" Margin="0,4,0,10" />
+                        <TextBlock Text="تنظیمات خروجی" FontSize="15" FontWeight="Bold" Margin="0,0,0,5" />
+                        <TextBlock Text="ابعاد یکسان تمام خروجی‌ها" Foreground="{StaticResource MutedBrush}" FontSize="11" />
+                        <ComboBox x:Name="ResolutionCombo" SelectedIndex="1" SelectionChanged="ResolutionCombo_SelectionChanged">
+                            <ComboBoxItem Content="1080 × 1920 · Full HD" Tag="1080x1920" />
+                            <ComboBoxItem Content="720 × 1280 · سریع و متعادل" Tag="720x1280" />
+                            <ComboBoxItem Content="480 × 854 · اندازه نمونه‌ها" Tag="480x854" />
+                            <ComboBoxItem Content="سفارشی" Tag="custom" />
+                        </ComboBox>
+                        <Grid x:Name="CustomSizePanel" Visibility="Collapsed" Margin="0,2,0,4">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Grid.Column="0">
+                                <TextBlock Text="عرض" Foreground="{StaticResource MutedBrush}" FontSize="11" />
+                                <TextBox x:Name="OutputWidthText" Text="720" />
+                            </StackPanel>
+                            <StackPanel Grid.Column="1">
+                                <TextBlock Text="ارتفاع" Foreground="{StaticResource MutedBrush}" FontSize="11" />
+                                <TextBox x:Name="OutputHeightText" Text="1280" />
+                            </StackPanel>
+                        </Grid>
+                        <TextBlock Text="نرخ فریم" Foreground="{StaticResource MutedBrush}" FontSize="11" />
+                        <ComboBox x:Name="FpsCombo" SelectedIndex="1">
+                            <ComboBoxItem Content="24 FPS" Tag="24" />
+                            <ComboBoxItem Content="30 FPS" Tag="30" />
+                            <ComboBoxItem Content="60 FPS" Tag="60" />
+                        </ComboBox>
+                        <TextBlock Text="موتور پردازش" Foreground="{StaticResource MutedBrush}" FontSize="11" />
+                        <ComboBox x:Name="EncoderCombo" SelectedIndex="0">
+                            <ComboBoxItem Content="خودکار؛ NVIDIA / Intel / AMD سپس CPU" Tag="auto" />
+                            <ComboBoxItem Content="فقط CPU؛ مصرف کنترل‌شده" Tag="cpu" />
+                        </ComboBox>
+                        <TextBlock Text="سرعت و کیفیت" Foreground="{StaticResource MutedBrush}" FontSize="11" />
+                        <ComboBox x:Name="QualityCombo" SelectedIndex="1">
+                            <ComboBoxItem Content="سریع‌تر؛ فایل حجیم‌تر" Tag="Fast" />
+                            <ComboBoxItem Content="متعادل؛ پیشنهادی" Tag="Balanced" />
+                            <ComboBoxItem Content="کیفیت بالاتر؛ کندتر" Tag="HighQuality" />
+                        </ComboBox>
+                        <TextBlock Text="پردازش پشت‌سرهم برای کاهش مصرف RAM؛ شتاب‌دهی سخت‌افزاری در صورت پشتیبانی فعال می‌شود."
+                                   Foreground="{StaticResource MutedBrush}" FontSize="11" TextWrapping="Wrap" Margin="2,4,2,8" />
+
+                        <Separator Background="#26364D" Margin="0,4,0,10" />
+                        <TextBlock Text="پوشه ذخیره خروجی" FontWeight="SemiBold" />
+                        <TextBox x:Name="OutputFolderText" Text="" IsReadOnly="True" />
+                        <Button x:Name="ChooseOutputFolderButton" Content="انتخاب پوشه خروجی" Click="ChooseOutputFolder_Click" />
+                        <Button x:Name="StartExportButton" Content="▶ شروع خروجی‌گیری" Click="StartExport_Click"
+                                Background="#15803D" BorderBrush="#22C55E" FontWeight="Bold" Padding="12,12" Margin="2,12,2,4" />
+                        <Button x:Name="CancelExportButton" Content="لغو پردازش" Click="CancelExport_Click" IsEnabled="False" />
+                    </StackPanel>
+                </ScrollViewer>
+            </Border>
+
+            <!-- Preview collection -->
+            <Border Grid.Column="2" Background="{StaticResource PanelBrush}" BorderBrush="{StaticResource PanelBorderBrush}"
+                    BorderThickness="1" CornerRadius="12" Padding="12">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+                    <DockPanel Grid.Row="0" Margin="2,0,2,8">
+                        <TextBlock x:Name="SourceCountText" DockPanel.Dock="Left" Text="۰ ویدیوی اصلی" Foreground="{StaticResource MutedBrush}" VerticalAlignment="Center" />
+                        <StackPanel>
+                            <TextBlock Text="پیش‌نمایش و تنظیم هم‌زمان" FontSize="17" FontWeight="Bold" />
+                            <TextBlock Text="کادر قرمز مرز شروع ناحیه جایگزین در پایین تصویر است."
+                                       Foreground="{StaticResource MutedBrush}" FontSize="11" Margin="0,3,0,0" />
+                        </StackPanel>
+                    </DockPanel>
+                    <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                        <ItemsControl x:Name="SourcesItemsControl" ItemsSource="{Binding Sources}">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <WrapPanel Orientation="Horizontal" HorizontalAlignment="Right" />
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border Width="222" Background="#0C1728" BorderBrush="#26364D" BorderThickness="1"
+                                            CornerRadius="10" Padding="9" Margin="6">
+                                        <StackPanel>
+                                            <TextBlock Text="{Binding Name}" FontWeight="SemiBold" FontSize="12"
+                                                       TextTrimming="CharacterEllipsis" ToolTip="{Binding Path}" />
+                                            <local:VideoPreviewControl Width="190" Height="338" Margin="0,8,0,6"
+                                                MainImage="{Binding Thumbnail}"
+                                                ReplacementImage="{Binding ReplacementThumbnail}"
+                                                BoundaryPercent="{Binding BoundaryPercent, Mode=TwoWay}"
+                                                IsOverride="{Binding HasBoundaryOverride}"
+                                                BoundaryChanged="Preview_BoundaryChanged" />
+                                            <TextBlock Text="{Binding MetadataLabel}" Foreground="{StaticResource MutedBrush}" FontSize="10" />
+                                            <TextBlock Text="{Binding BoundaryLabel}" Foreground="#FCA5A5" FontSize="10" Margin="0,4,0,2" />
+                                            <TextBlock Text="کلیپ جایگزین" Foreground="{StaticResource MutedBrush}" FontSize="10" />
+                                            <ComboBox ItemsSource="{Binding DataContext.ReplacementChoices, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                      DisplayMemberPath="Name" SelectedValuePath="Path"
+                                                      SelectedValue="{Binding ReplacementPath, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                                      FontSize="10" />
+                                            <DockPanel Margin="0,4,0,0">
+                                                <Button Content="بازنشانی" Tag="{Binding}" Click="ResetItemBoundary_Click" Padding="7,5" FontSize="10" />
+                                                <Button Content="حذف" Tag="{Binding}" Click="RemoveItem_Click" Padding="7,5" FontSize="10" />
+                                                <TextBlock Text="{Binding Status}" Foreground="{StaticResource MutedBrush}" FontSize="10"
+                                                           VerticalAlignment="Center" Margin="4,0,0,0" TextTrimming="CharacterEllipsis" />
+                                            </DockPanel>
+                                            <ProgressBar Minimum="0" Maximum="100" Value="{Binding Progress}" Height="4" Margin="0,6,0,0"
+                                                         Background="#1E293B" Foreground="#3B82F6" BorderThickness="0" />
+                                        </StackPanel>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
+                </Grid>
+            </Border>
+        </Grid>
+
+        <!-- Progress / log -->
+        <Border Grid.Row="2" Background="{StaticResource PanelBrush}" BorderBrush="{StaticResource PanelBorderBrush}"
+                BorderThickness="1" CornerRadius="12" Padding="10" Margin="0,12,0,0">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+                <DockPanel Grid.Row="0">
+                    <TextBlock x:Name="ProgressLabel" Text="آماده؛ ویدیوهای اصلی و جایگزین را اضافه کنید." Foreground="{StaticResource MutedBrush}" />
+                    <TextBlock x:Name="ProgressPercentText" Text="۰٪" DockPanel.Dock="Left" FontWeight="Bold" />
+                </DockPanel>
+                <ProgressBar x:Name="OverallProgressBar" Grid.Row="1" Minimum="0" Maximum="100" Value="0" Height="9"
+                             Margin="0,8,0,0" Background="#0C1728" Foreground="#3B82F6" BorderThickness="0" />
+            </Grid>
+        </Border>
+    </Grid>
+</Window>
